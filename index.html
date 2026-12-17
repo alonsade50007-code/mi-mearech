@@ -947,11 +947,24 @@ for(const bt of document.querySelectorAll('#btns button')){const b=+bt.dataset.b
 
 /* ---------- networking (room capability) ---------- */
 let roomNS=null,net=null,isGuest=false,netOk=true;
-(async()=>{try{if(window.claude&&claude.use)roomNS=await claude.use('room');}catch(e){roomNS=null;}})();
+/* outside claude.ai: same room API over PeerJS (WebRTC) */
+let peerLib=null;
+function loadPeer(){return peerLib||(peerLib=new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';s.onload=()=>res();s.onerror=()=>{peerLib=null;rej(new Error('lib'))};document.head.appendChild(s);}));}
+function peerNS(){return{join:async(name,role)=>{await loadPeer();return new Promise((res,rej)=>{
+ const id='mimearech-'+name;let cb=()=>{},me={},other=null,conn=null,done=0;
+ const fire=()=>cb({peers:other?[{isMe:false,peer:'p',presence:other}]:[]});
+ const wire=c=>{conn=c;c.on('open',()=>{try{c.send(me)}catch(e){}});c.on('data',d=>{other=d;fire();});c.on('close',()=>{if(conn===c){conn=null;other=null;fire();}});c.on('error',()=>{});};
+ const p=role=='h'?new Peer(id):new Peer();
+ p.on('error',e=>{if(!done){done=1;try{p.destroy()}catch(_){}rej(e);}});
+ p.on('open',()=>{done=1;
+  if(role=='h')p.on('connection',c=>{if(conn)try{conn.close()}catch(_){}wire(c);});else wire(p.connect(id,{reliable:true}));
+  res({onPeers:f=>{cb=f;},presence:o=>{me=o;if(conn&&conn.open)try{conn.send(o)}catch(e){}return Promise.resolve();},leave:()=>{try{p.destroy()}catch(e){}}});});
+ setTimeout(()=>{if(!done){done=1;try{p.destroy()}catch(_){}rej(new Error('timeout'));}},12000);});}};}
+if(window.claude&&claude.use){(async()=>{try{roomNS=await claude.use('room');}catch(e){roomNS=null;}})();}else roomNS=peerNS();
 function genCode(){return String(1000+Math.floor(Math.random()*9000));}
 async function netStart(role,code){
  if(!roomNS){lbMsg('אונליין לא זמין בתצוגה הזו. פתחו את המשחק דרך הקישור ב-claude.ai כשאתם מחוברים.');return false;}
- try{const r=await roomNS.join('pz'+code);net={r,role,code,peer:null,peerP:null,lastPC:[0,0,0,0],st:null,lastSt:0};
+ try{const r=await roomNS.join('pz'+code,role);net={r,role,code,peer:null,peerP:null,lastPC:[0,0,0,0],st:null,lastSt:0};
   r.onPeers(ch=>{const others=ch.peers.filter(p=>!p.isMe&&p.presence&&p.presence.r==(role=='h'?'g':'h'));const prev=net.peer;net.peer=others[0]?others[0].peer:null;net.peerP=others[0]?others[0].presence:null;
    if(net.peerP&&net.peerP.st){net.st=net.peerP.st;net.lastSt=performance.now();}
    onNetPeers(prev);});
@@ -1016,7 +1029,7 @@ function startFight(){
  sim=new Sim(picks[0],picks[1]);ai=mode=='cpu'?new AI():null;scr='fight';show(null);lastEv=0;resetFx();cam.x=WORLD/2;
  $('#pad').classList.toggle('on',isTouch());musicStart('fight');if(net&&net.peerP)net.lastPC=(net.peerP.pc||[0,0,0,0]).slice();layout();
 }
-function startGuestFight(){scr='fight';show(null);lastEv=net&&net.st?(net.st.ev.length?net.st.ev[net.st.ev.length-1][0]-1:0):0;resetFx();$('#pad').classList.toggle('on',isTouch());musicStart('fight');}
+function startGuestFight(){scr='fight';show(null);lastEv=net&&net.st?(net.st.ev.length?net.st.ev[net.st.ev.length-1][0]-1:0):0;resetFx();$('#pad').classList.toggle('on',isTouch());musicStart('fight');layout();}
 function isTouch(){return matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;}
 $('#bPause').onclick=()=>{sfx('ui');if(mode=='online')netLeave();$('#pad').classList.remove('on');toTitle();};
 $('#bMute').onclick=()=>{muted=!muted;if(master)master.gain.value=muted?0:.9;$('#bMute').textContent=muted?'🔇':'🔊';try{if(muted)speechSynthesis.cancel();}catch(e){}};
@@ -1094,7 +1107,6 @@ function loop(now){
 }
 window.__g={sim:()=>sim,press:b=>{pressQ|=b;}};
 if(!isTouch())$('#kbNote').style.display='';else $('#kbNote').style.display='none';
-setTimeout(()=>{if(!roomNS&&!(window.claude&&claude.use))$('#bOnline').style.display='none';},2500);
 const ready=()=>{buildBg();buildGrain();show('title');layout();requestAnimationFrame(loop);};
 Promise.all(Object.values(imgs).filter(i=>i.decode).map(i=>i.decode().catch(()=>{}))).then(()=>document.fonts?document.fonts.ready:0).then(ready);
 }
