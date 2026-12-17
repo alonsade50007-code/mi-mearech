@@ -829,6 +829,7 @@ function drawText(tx){const k=tx.t/tx.life,a=k<.8?1:(1-k)/.2;const pop=tx.t<8?1+
  cx.save();cx.globalAlpha=a;cx.textAlign='center';cx.direction='rtl';const y=tx.screen?tx.y:tx.y-tx.t*(tx.vy?-tx.vy:.3);
  let s=tx.size*pop;if(tx.slow)s=tx.size*(1+Math.sin(tx.t*.05)*.04);
  cx.font=`400 ${s}px "Suez One",Heebo`;
+ if(tx.screen){const mw=cx.measureText(tx.txt).width;if(mw>W*.94){s*=W*.94/mw;cx.font=`400 ${s}px "Suez One",Heebo`;}}
  if(tx.echo){for(let i=3;i>=1;i--){cx.globalAlpha=a*(.35/i);const sc=1+i*.18+Math.sin(tx.t*.2)*.03;cx.font=`400 ${tx.size*sc}px "Suez One"`;cx.fillStyle='#b46aff';cx.fillText(tx.txt,tx.x+rnd(-4,4),y+rnd(-4,4));}cx.globalAlpha=a;cx.font=`400 ${s}px "Suez One"`;}
  cx.lineWidth=10;cx.strokeStyle='#000';cx.lineJoin='round';cx.strokeText(tx.txt,tx.x,y);cx.fillStyle=tx.col;cx.fillText(tx.txt,tx.x,y);cx.restore();}
 function drawParts(){
@@ -892,7 +893,7 @@ function drawCutin(st){
  const im=imgs[c.port];
  if(im&&im.complete){const ih=H*.62,iw=ih*im.width/im.height;const x0=left?lerp(-iw,W*.06,k):lerp(W,W*.94-iw,k);cx.globalAlpha=1-out;cx.drawImage(im,x0,H*.2,iw,ih);}
  cx.globalAlpha=1-out;cx.textAlign='center';cx.direction='rtl';const tx=left?W*.64:W*.36;
- cx.font='400 76px "Suez One"';cx.lineWidth=12;cx.strokeStyle='#000';cx.strokeText(c.spName,tx,H*.52);cx.fillStyle='#fff';cx.fillText(c.spName,tx,H*.52);
+ cx.font='400 76px "Suez One"';{const mw=cx.measureText(c.spName).width,lim=W*.6;if(mw>lim)cx.font=`400 ${76*lim/mw}px "Suez One"`;}cx.lineWidth=12;cx.strokeStyle='#000';cx.strokeText(c.spName,tx,H*.52);cx.fillStyle='#fff';cx.fillText(c.spName,tx,H*.52);
  cx.globalAlpha=1;if(ci.t>54)cutin=null;
 }
 /* HUD */
@@ -1041,8 +1042,8 @@ function layout(){
  let w=vw,h=vw*9/16;const fight=scr=='fight';
  if(!fight){w=vw;h=vh;}
  else if(!portrait){if(h>vh){h=vh;w=Math.min(vw,vh*2);}}
- else{const padH=Math.min(vh*.4,320);h=Math.min(vw*.78,vh-padH);w=vw;if(w/h>16/9)w=h*16/9;$('#pad').style.height=Math.max(0,vh-h)+'px';}
- W=fight?Math.round(H*clamp(w/h,1.2,2)):1280;
+ else{const padH=Math.min(vh*.36,300);h=Math.min(vw,vh-padH);w=vw;if(w/h>16/9)w=h*16/9;$('#pad').style.height=Math.max(0,vh-h)+'px';}
+ W=fight?Math.round(H*clamp(w/h,1,2)):1280;
  const stg=$('#stage');stg.style.width=w+'px';stg.style.height=h+'px';
  cv.style.objectFit=fight?'fill':'cover';
  const dpr=Math.min(2,devicePixelRatio||1);const pw=Math.min(1700,Math.round(w*dpr));cv.width=pw;cv.height=fight?Math.round(pw*H/W):Math.round(pw*9/16);
