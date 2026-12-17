@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>מי מארח?</title>
-<meta name="claude:search" content="משחק קרבות דו־קרבי בסגנון ארקייד עם החברים: בוחרים שני לוחמים מהחבר'ה ונלחמים ברחוב בלילה מול בניין, עד נוקאאוט אחד. המפסיד מארח את כולם. לכל דמות כוח מיוחד מצחיק. אפשר לשחק נגד המחשב או אחד נגד השני מהטלפון בחדר עם קוד. Fighting game, versus, street brawler.">
+<meta name="claude:search" content="משחק קרבות דו־קרבי בסגנון ארקייד עם החברים: בוחרים שני לוחמים מהחבר'ה ונלחמים ברחוב בלילה מול בניין, עד נוקאאוט אחד. המנצח מקבל כפית מרק של דודה עתי. לכל דמות כוח מיוחד מצחיק. אפשר לשחק נגד המחשב או אחד נגד השני מהטלפון בחדר עם קוד. Fighting game, versus, street brawler.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&family=Suez+One&display=swap" rel="stylesheet">
 <style>
@@ -92,7 +92,7 @@ claude-share{--claude-height:48px;--claude-radius:6px;--claude-font-family:Heebo
   <div id="top"><button id="bMute" aria-label="השתק">🔊</button><button id="bFs" aria-label="מסך מלא">⛶</button><button id="bPause" aria-label="יציאה לתפריט">✕</button></div>
   <div id="title" class="ov on">
    <h1 class="logo"><span>החבר'ה מציגים</span>מי מארח?</h1>
-   <div class="sub" style="margin-bottom:10px">נוקאאוט אחד, והמפסיד מארח את כולם.</div>
+   <div class="sub" style="margin-bottom:10px">נוקאאוט אחד מכריע.</div>
    <div class="prize"><div><b>המפסיד</b> מקבל מיליון שקל 💰</div><div><b>המנצח</b> מקבל כפית מרק מח׳ועיזה של דודה עתי 🥄 – כי אין מח׳יר לידיים שלה</div></div>
    <div class="row"><button class="btn" id="bCpu">נגד המחשב</button><button class="btn" id="bOnline">אונליין · טלפון מול טלפון</button></div>
    <div class="row" style="margin-top:12px"><button class="btn alt fsb">⛶ מסך מלא</button><claude-share></claude-share></div>
@@ -667,8 +667,8 @@ function buildBg(){
  g.fillStyle='#4a3020';g.fillRect(px+420,FY-60,60,60);g.fillStyle='#2f6b3a';for(let k=0;k<6;k++){g.beginPath();g.ellipse(px+450+Math.cos(k)*20,FY-80-k*8,14,26,k*.5,0,7);g.fill();}
  const pg=g.createRadialGradient(px+260,FY-120,20,px+260,FY-120,380);pg.addColorStop(0,'#ffc77a45');pg.addColorStop(1,'#ffc77a00');g.fillStyle=pg;g.fillRect(px-200,FY-520,900,700);
  // neon sign
- g.save();g.font='400 70px "Suez One",serif';g.textAlign='center';g.direction='rtl';g.shadowColor='#ff3bd0';g.shadowBlur=34;g.fillStyle='#ffd6f4';g.fillText('מי מארח?',px+pw/2,FY-345);g.shadowBlur=14;g.fillText('מי מארח?',px+pw/2,FY-345);g.restore();
- g.save();g.font='700 22px Heebo';g.textAlign='center';g.direction='rtl';g.shadowColor='#3bd1ff';g.shadowBlur=16;g.fillStyle='#d8f6ff';g.fillText('המפסיד מארח',px+pw/2,FY-425);g.restore();
+ g.save();g.font='400 50px "Suez One",serif';g.textAlign='center';g.direction='rtl';g.shadowColor='#ff3bd0';g.fillStyle='#ffd6f4';for(const b of[34,14]){g.shadowBlur=b;g.fillText('מי יזכה להפסקת סיגריה',px+pw/2,FY-405);g.fillText('עם דודה ציפורה?',px+pw/2,FY-348);}g.restore();
+
  // graffiti wall with "wanted" posters of the friends
  const wx=OX+1200;gr=g.createLinearGradient(0,FY-340,0,FY);gr.addColorStop(0,'#3d3530');gr.addColorStop(1,'#26201c');g.fillStyle=gr;g.fillRect(wx,FY-340,620,340);
  for(let yy=FY-340;yy<FY;yy+=34){g.fillStyle='#00000022';g.fillRect(wx,yy,620,2);for(let xx=wx+((yy/34)%2?0:40);xx<wx+620;xx+=80)g.fillRect(xx,yy,2,34);}
@@ -1025,11 +1025,11 @@ function showResult(w,st){
  $('#resImg').src=IMG[c.port];
  const meWon=mode=='online'?((net&&net.role=='h'?0:1)==w):null;
  $('#resWho').textContent=c.name+' ניצח!';
- $('#resSub').textContent=(meWon===null?'':meWon?'ניצחת. ':'הפסדת. ')+lc.name+' מארח את כולם 🏠';
+ $('#resSub').textContent=(meWon===null?'':meWon?'ניצחת. ':'הפסדת. ')+'נוקאאוט!';
  $('#resPrize').innerHTML=`<div><b>${c.name}</b> מקבל כפית מרק מח׳ועיזה של דודה עתי 🥄 – כי אין מח׳יר לידיים שלה</div><div><b>${lc.name}</b> מקבל מיליון שקל 💰</div>`;
  const guest=mode=='online'&&net&&net.role=='g';$('#bAgain').style.display=guest?'none':'';$('#bReSel').style.display=guest?'none':'';
  show('res');
- speak(c.name+' ניצח. '+lc.name+' מארח את כולם ומקבל מיליון שקל. '+c.name+' מקבל כפית מרק מחועיזה של דודה עתי, כי אין מחיר לידיים שלה',{rate:1,pitch:.8});
+ speak(c.name+' ניצח. '+lc.name+' מקבל מיליון שקל. '+c.name+' מקבל כפית מרק מחועיזה של דודה עתי, כי אין מחיר לידיים שלה',{rate:1,pitch:.8});
 }
 $('#bAgain').onclick=()=>{sfx('ui');startFight();};
 $('#bReSel').onclick=()=>{sfx('ui');if(mode=='online'){picks=[null,null];net.r.presence({r:'h',pk:null,rd:0,st:{ph:'sel'}});openSel();}else{picks=[null,null];selStep=0;openSel();}};
